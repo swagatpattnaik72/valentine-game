@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Quest 💘</title>
+  <style>
+    :root{
+      --bg1:#ff9a9e;
+      --bg2:#fad0c4;
+      --card:#ffffffee;
+      --accent:#ff4d6d;
+      --accent2:#7c3aed;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --shadow: 0 18px 45px rgba(0,0,0,.18);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      color:var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    .wrap{
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .card{
+      width:min(560px, 92vw);
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:26px 22px;
+      position:relative;
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background: #fff;
+      box-shadow: 0 10px 25px rgba(0,0,0,.08);
+      font-weight:700;
+      font-size:13px;
+    }
+
+    .badge span{
+      color:var(--accent);
+    }
+
+    .progress{
+      width:170px;
+      height:10px;
+      border-radius:999px;
+      background:#f3f4f6;
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), #ff8fab);
+      border-radius:999px;
+      transition: width .35s ease;
+    }
+
+    h1{
+      margin:8px 0 8px;
+      font-size:28px;
+      letter-spacing:-0.02em;
+    }
+    p{
+      margin:8px 0 16px;
+      color:var(--muted);
+      line-height:1.35;
+      font-size:16px;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      margin-top:14px;
+    }
+
+    button{
+      border:0;
+      border-radius:14px;
+      padding:12px 16px;
+      font-weight:800;
+      font-size:15px;
+      cursor:pointer;
+      transition: transform .08s ease;
+      user-select:none;
+    }
+    button:active{ transform: scale(.98); }
+
+    .btn-primary{
+      background: var(--accent);
+      color:#fff;
+      box-shadow: 0 14px 30px rgba(255,77,109,.35);
+    }
+    .btn-secondary{
+      background:#111827;
+      color:#fff;
+      box-shadow: 0 14px 30px rgba(17,24,39,.22);
+    }
+    .btn-ghost{
+      background:#e5e7eb;
+      color:#111827;
+    }
+    .btn-purple{
+      background: var(--accent2);
+      color:#fff;
+      box-shadow: 0 14px 30px rgba(124,58,237,.25);
+    }
+
+    /* Level 1 NO button floating */
+    #noBtn{
+      position:fixed;
+      left:50%;
+      top:50%;
+      transform: translate(-50%,-50%);
+      z-index:20;
+      display:none;
+    }
+
+    /* Quiz */
+    .quiz{
+      display:grid;
+      gap:12px;
+      margin-top:8px;
+    }
+    .q{
+      background:#fff;
+      border-radius:16px;
+      padding:14px 14px;
+      border:1px solid #f1f5f9;
+    }
+    .q h3{
+      margin:0 0 10px;
+      font-size:15px;
+    }
+    .options{
+      display:grid;
+      gap:10px;
+    }
+    .opt{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid #e5e7eb;
+      background:#fafafa;
+      cursor:pointer;
+      font-weight:700;
+      color:#111827;
+    }
+    .opt small{ color:var(--muted); font-weight:700; }
+    .opt.correct{
+      border-color:#16a34a;
+      background: rgba(22,163,74,.08);
+    }
+    .opt.wrong{
+      border-color:#ef4444;
+      background: rgba(239,68,68,.08);
+    }
+
+    /* Catch hearts game */
+    .gameBox{
+      margin-top:10px;
+      position:relative;
+      width:100%;
+      height:340px;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.65));
+      overflow:hidden;
+      border:1px solid #f1f5f9;
+    }
+
+    .hud{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-top:12px;
+      font-weight:800;
+    }
+    .hud span{ color:var(--accent); }
+
+    .heart{
+      position:absolute;
+      font-size:26px;
+      will-change: transform;
+      cursor:pointer;
+      filter: drop-shadow(0 10px 10px rgba(0,0,0,.18));
+      user-select:none;
+    }
+
+    .shake{
+      animation: shake .35s ease;
+    }
+    @keyframes shake{
+      0%{ transform: translateX(0); }
+      25%{ transform: translateX(-6px); }
+      50%{ transform: translateX(6px); }
+      75%{ transform: translateX(-4px); }
+      100%{ transform: translateX(0); }
+    }
+
+    /* Floating background hearts */
+    .floatHeart{
+      position:fixed;
+      bottom:-40px;
+      font-size:22px;
+      opacity:.9;
+      animation: floatUp linear forwards;
+      pointer-events:none;
+      filter: drop-shadow(0 10px 10px rgba(0,0,0,.12));
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(0); opacity:1; }
+      to{ transform: translateY(-110vh); opacity:0; }
+    }
+
+    /* Confetti (simple dots) */
+    .confetti{
+      position:fixed;
+      top:-10px;
+      width:10px; height:10px;
+      border-radius:2px;
+      opacity:.9;
+      animation: confFall linear forwards;
+      pointer-events:none;
+    }
+    @keyframes confFall{
+      to{ transform: translateY(110vh) rotate(420deg); opacity:1; }
+    }
+
+    .smallNote{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:8px;
+      text-align:center;
+    }
+
+    .nameBox{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    input{
+      width:100%;
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      padding:12px 12px;
+      font-size:14px;
+      outline:none;
+    }
+    input:focus{
+      border-color:#ff4d6d;
+      box-shadow: 0 0 0 4px rgba(255,77,109,.15);
+    }
+
+    .footerHint{
+      text-align:center;
+      font-size:12px;
+      color:rgba(17,24,39,.55);
+      margin-top:14px;
+    }
+  </style>
+</head>
+
+<body>
+  <button id="noBtn" class="btn-ghost">NO 🙃</button>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="topbar">
+        <div class="badge">💘 <span id="levelText">Level 1</span></div>
+        <div class="progress" aria-label="progress"><div class="bar" id="bar"></div></div>
+      </div>
+
+      <div id="content"></div>
+    </div>
+  </div>
+
+  <script>
+    // =======================
+    // Customize these quickly
+    // =======================
+    const CONFIG = {
+      boyfriendName: "Your Boy",
+      girlfriendName: "My Girl",
+      finalMessage: "I love you endlessly. Thank you for being my safe place 💖",
+      // Level 2 quiz questions (edit these to make it personal!)
+      quiz: [
+        {
+          q: "Pick our vibe:",
+          options: [
+            { text: "Cute + cozy", note: "blanket & movies", correct: true },
+            { text: "Serious mode", note: "no fun allowed", correct: false },
+            { text: "We fight with memes", note: "daily updates", correct: true },
+          ],
+          rule: "anyCorrect" // pass if at least 1 correct picked
+        },
+        {
+          q: "If I’m hungry, you will say:",
+          options: [
+            { text: "Eat my love 😆", note: "best answer", correct: true },
+            { text: "Go drink water", note: "dangerous", correct: false },
+            { text: "Let’s order something", note: "perfect", correct: true },
+          ],
+          rule: "anyCorrect"
+        },
+        {
+          q: "Choose my permanent status:",
+          options: [
+            { text: "Yours 💍", note: "locked in", correct: true },
+            { text: "Maybe", note: "wrong app", correct: false },
+            { text: "Only on weekends", note: "excuse me??", correct: false },
+          ],
+          rule: "mustPickCorrect" // must pick a correct option
+        }
+      ],
+      level3: { targetScore: 12, timeLimitSec: 20 }
+    };
+
+    // Game state
+    const state = {
+      level: 1,
+      quizCorrectCount: 0,
+      quizAnswered: new Set(),
+      level3Score: 0,
+      level3TimeLeft: CONFIG.level3.timeLimitSec,
+      level3Timer: null,
+      heartSpawner: null,
+      startedLevel3: false,
+      // allow quick personalization from URL: ?from=Swagat&to=Tapaswini
+      from: CONFIG.boyfriendName,
+      to: CONFIG.girlfriendName
+    };
+
+    // DOM
+    const content = document.getElementById("content");
+    const levelText = document.getElementById("levelText");
+    const bar = document.getElementById("bar");
+    const noBtn = document.getElementById("noBtn");
+    const card = document.getElementById("card");
+
+    // Read URL params for easy personalization
+    (function readParams(){
+      const params = new URLSearchParams(location.search);
+      const from = params.get("from");
+      const to = params.get("to");
+      const msg = params.get("msg");
+      if (from) state.from = from;
+      if (to) state.to = to;
+      if (msg) CONFIG.finalMessage = msg;
+    })();
+
+    function setProgress(){
+      levelText.textContent = `Level ${state.level}`;
+      const pct = ((state.level-1) / 4) * 100;
+      bar.style.width = `${pct}%`;
+    }
+
+    function burstBackgroundHearts(count = 14){
+      for(let i=0;i<count;i++){
+        const el = document.createElement("div");
+        el.className = "floatHeart";
+        el.textContent = ["💖","💘","💕","💗","💞"][Math.floor(Math.random()*5)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = (2.6 + Math.random()*2.4) + "s";
+        el.style.fontSize = (18 + Math.random()*18) + "px";
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 5200);
+      }
+    }
+
+    function confettiPop(count = 40){
+      for(let i=0;i<count;i++){
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random()*100 + "vw";
+        c.style.background = ["#ff4d6d","#7c3aed","#22c55e","#f59e0b","#3b82f6"][Math.floor(Math.random()*5)];
+        c.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
+        c.style.width = (6 + Math.random()*10) + "px";
+        c.style.height = (6 + Math.random()*12) + "px";
+        c.style.transform = `translateY(0) rotate(${Math.random()*120}deg)`;
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(), 4600);
+      }
+    }
+
+    // ==============
+    // Level 1
+    // ==============
+    function renderLevel1(){
+      state.level = 1;
+      setProgress();
+      noBtn.style.display = "none";
+      content.innerHTML = `
+        <h1>Hi ${escapeHtml(state.to)} 💖</h1>
+        <p>Welcome to <b>Valentine Quest</b>. Quick question before we start…</p>
+        <h1 style="margin-top:6px;">Will you be my Valentine?</h1>
+
+        <div class="row">
+          <button class="btn-primary" id="yesBtn">YES 🥰</button>
+          <button class="btn-ghost" id="showNo">NO 🙃</button>
+        </div>
+        <div class="smallNote">Tip: Try clicking “NO” 😆</div>
+        <div class="footerHint">Made with ❤️ by ${escapeHtml(state.from)}</div>
+      `;
+
+      document.getElementById("yesBtn").onclick = () => {
+        burstBackgroundHearts(18);
+        goToLevel2();
+      };
+
+      document.getElementById("showNo").onclick = () => {
+        // Show the real NO button that runs away
+        noBtn.style.display = "block";
+        placeNoButtonRandom();
+        burstBackgroundHearts(8);
+      };
+
+      // "NO" runs away
+      noBtn.onmouseover = () => {
+        placeNoButtonRandom();
+      };
+      noBtn.onclick = () => {
+        placeNoButtonRandom();
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+      };
+    }
+
+    function placeNoButtonRandom(){
+      const pad = 16;
+      const w = 120, h = 52;
+      const x = pad + Math.random() * (window.innerWidth - w - pad*2);
+      const y = pad + Math.random() * (window.innerHeight - h - pad*2);
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    // ==============
+    // Level 2 (Quiz)
+    // ==============
+    function goToLevel2(){
+      state.level = 2;
+      setProgress();
+      noBtn.style.display = "none";
+      state.quizCorrectCount = 0;
+      state.quizAnswered = new Set();
+
+      const quizHTML = CONFIG.quiz.map((item, idx) => {
+        const options = item.options.map((o, oi) => `
+          <div class="opt" data-q="${idx}" data-o="${oi}">
+            <div>${escapeHtml(o.text)} <small>(${escapeHtml(o.note)})</small></div>
+            <div>👉</div>
+          </div>
+        `).join("");
+        return `
+          <div class="q">
+            <h3>${idx+1}. ${escapeHtml(item.q)}</h3>
+            <div class="options">${options}</div>
+          </div>
+        `;
+      }).join("");
+
+      content.innerHTML = `
+        <h1>Level 2: Mini Love Quiz 🧠💖</h1>
+        <p>Answer these quickly to unlock the next level (don’t overthink 😄).</p>
+        <div class="quiz" id="quiz">${quizHTML}</div>
+
+        <div class="row" style="margin-top:14px;">
+          <button class="btn-purple" id="checkQuiz">Unlock Next Level 🔓</button>
+          <button class="btn-ghost" id="resetQuiz">Reset</button>
+        </div>
+        <div class="smallNote" id="quizHint">Pick the cutest answers 😌</div>
+      `;
+
+      // Click options
+      document.querySelectorAll(".opt").forEach(el => {
+        el.addEventListener("click", () => {
+          const q = Number(el.dataset.q);
+          const o = Number(el.dataset.o);
+
+          // One answer per question (simple)
+          // Clear previous selection visuals in same question
+          document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x => {
+            x.classList.remove("correct","wrong");
+          });
+
+          const selected = CONFIG.quiz[q].options[o];
+          if (selected.correct) el.classList.add("correct");
+          else el.classList.add("wrong");
+
+          state.quizAnswered.add(q);
+          // Track "correct selections count" for scoring feel
+          // (We'll validate properly on unlock button)
+        });
+      });
+
+      document.getElementById("resetQuiz").onclick = () => goToLevel2();
+
+      document.getElementById("checkQuiz").onclick = () => {
+        const hint = document.getElementById("quizHint");
+
+        // Validate rules per question
+        let allGood = true;
+
+        CONFIG.quiz.forEach((qItem, qi) => {
+          // Find selected option on that question (the one with correct/wrong)
+          const selectedEl = document.querySelector(`.opt[data-q="${qi}"].correct, .opt[data-q="${qi}"].wrong`);
+          if (!selectedEl) { allGood = false; return; }
+
+          const oi = Number(selectedEl.dataset.o);
+          const opt = qItem.options[oi];
+
+          if (qItem.rule === "mustPickCorrect" && !opt.correct) allGood = false;
+          // anyCorrect: allow either correct option; if wrong, still allow but will reduce success chance
+          if (qItem.rule === "anyCorrect" && !opt.correct) {
+            // still okay, but make it harder by requiring at least 2 correct overall
+          }
+        });
+
+        // count how many correct picked
+        let correctPicked = 0;
+        CONFIG.quiz.forEach((qItem, qi) => {
+          const selectedEl = document.querySelector(`.opt[data-q="${qi}"].correct`);
+          if (selectedEl) correctPicked++;
+        });
+
+        if (!allGood || correctPicked < 2) {
+          hint.textContent = "Oho 😝 Try again… pick at least 2 sweet answers!";
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+          burstBackgroundHearts(6);
+          return;
+        }
+
+        burstBackgroundHearts(18);
+        goToLevel3();
+      };
+    }
+
+    // ==============
+    // Level 3 (Catch hearts)
+    // ==============
+    function goToLevel3(){
+      state.level = 3;
+      setProgress();
+      noBtn.style.display = "none";
+      stopLevel3(); // safety
+      state.level3Score = 0;
+      state.level3TimeLeft = CONFIG.level3.timeLimitSec;
+      state.startedLevel3 = false;
+
+      content.innerHTML = `
+        <h1>Level 3: Catch the Hearts 💘</h1>
+        <p>Tap/click the falling hearts. Score <b>${CONFIG.level3.targetScore}</b> within <b>${CONFIG.level3.timeLimitSec}s</b> to win 😄</p>
+
+        <div class="hud">
+          <div>Score: <span id="score">0</span> / ${CONFIG.level3.targetScore}</div>
+          <div>Time: <span id="time">${CONFIG.level3.timeLimitSec}</span>s</div>
+        </div>
+
+        <div class="gameBox" id="gameBox" aria-label="heart game box"></div>
+
+        <div class="row" style="margin-top:14px;">
+          <button class="btn-primary" id="startGame">Start ▶️</button>
+          <button class="btn-ghost" id="restartGame">Restart 🔄</button>
+        </div>
+
+        <div class="smallNote" id="gameHint">Tip: Hearts are shy—catch them fast 🥹</div>
+      `;
+
+      document.getElementById("startGame").onclick = startLevel3;
+      document.getElementById("restartGame").onclick = () => {
+        goToLevel3();
+        startLevel3();
+      };
+    }
+
+    function startLevel3(){
+      if (state.startedLevel3) return;
+      state.startedLevel3 = true;
+
+      const box = document.getElementById("gameBox");
+      const scoreEl = document.getElementById("score");
+      const timeEl = document.getElementById("time");
+      const hint = document.getElementById("gameHint");
+
+      hint.textContent = "GO GO GO 💖";
+
+      // timer
+      state.level3Timer = setInterval(() => {
+        state.level3TimeLeft--;
+        timeEl.textContent = state.level3TimeLeft;
+
+        if (state.level3TimeLeft <= 0){
+          stopLevel3();
+          if (state.level3Score >= CONFIG.level3.targetScore){
+            burstBackgroundHearts(22);
+            confettiPop(45);
+            goToLevel4();
+          } else {
+            hint.textContent = "Time’s up 😭 Restart and catch more!";
+            card.classList.remove("shake");
+            void card.offsetWidth;
+            card.classList.add("shake");
+          }
+        }
+      }, 1000);
+
+      // spawn hearts
+      state.heartSpawner = setInterval(() => {
+        spawnHeart(box, scoreEl);
+      }, 520);
+
+      // also spawn instantly
+      for(let i=0;i<4;i++) spawnHeart(box, scoreEl);
+    }
+
+    function stopLevel3(){
+      clearInterval(state.level3Timer);
+      clearInterval(state.heartSpawner);
+      state.level3Timer = null;
+      state.heartSpawner = null;
+
+      // clear remaining hearts
+      const box = document.getElementById("gameBox");
+      if (box) box.querySelectorAll(".heart").forEach(h => h.remove());
+    }
+
+    function spawnHeart(box, scoreEl){
+      if (!box) return;
+
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = ["💖","💘","💕","💗","💞"][Math.floor(Math.random()*5)];
+
+      const boxRect = box.getBoundingClientRect();
+      const x = Math.random() * (boxRect.width - 30);
+      heart.style.left = x + "px";
+      heart.style.top = (-30) + "px";
+
+      const fallDuration = 1600 + Math.random()*1200; // ms
+      const drift = (Math.random()*90 - 45);
+
+      box.appendChild(heart);
+
+      let clicked = false;
+
+      heart.addEventListener("click", () => {
+        if (clicked) return;
+        clicked = true;
+        state.level3Score++;
+        scoreEl.textContent = state.level3Score;
+        burstBackgroundHearts(2);
+        heart.remove();
+
+        if (state.level3Score >= CONFIG.level3.targetScore){
+          // early win
+          stopLevel3();
+          confettiPop(55);
+          burstBackgroundHearts(28);
+          goToLevel4();
+        }
+      });
+
+      const start = performance.now();
+      function animate(now){
+        const t = now - start;
+        const progress = Math.min(1, t / fallDuration);
+        const y = progress * (boxRect.height + 60);
+        const x2 = x + drift * progress;
+
+        heart.style.transform = `translate(${x2 - x}px, ${y}px)`;
+
+        if (progress < 1 && box.contains(heart)){
+          requestAnimationFrame(animate);
+        } else {
+          // missed
+          if (box.contains(heart)) heart.remove();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // ==============
+    // Level 4 (Final)
+    // ==============
+    function goToLevel4(){
+      state.level = 4;
+      setProgress();
+      noBtn.style.display = "none";
+      stopLevel3();
+
+      content.innerHTML = `
+        <h1>Level 4: You Win 💞</h1>
+        <p>Congratulations ${escapeHtml(state.to)}… you officially unlocked my heart forever 🥹</p>
+
+        <div class="nameBox">
+          <input id="nameInput" placeholder="Type your name (optional)..." />
+          <input id="msgInput" placeholder="Write a cute reply (optional)..." />
+        </div>
+
+        <div class="row">
+          <button class="btn-primary" id="finalBtn">Open Your Valentine Card 💌</button>
+          <button class="btn-secondary" id="copyLink">Copy Shareable Link 🔗</button>
+        </div>
+
+        <div class="smallNote">The link keeps your names using URL parameters 😄</div>
+        <div class="footerHint">Happy Valentine’s Day ❤️</div>
+      `;
+
+      confettiPop(40);
+      burstBackgroundHearts(30);
+
+      document.getElementById("finalBtn").onclick = () => {
+        const nm = document.getElementById("nameInput").value.trim() || state.to;
+        const reply = document.getElementById("msgInput").value.trim();
+        renderFinalCard(nm, reply);
+      };
+
+      document.getElementById("copyLink").onclick = async () => {
+        const nm = document.getElementById("nameInput").value.trim();
+        const msg = document.getElementById("msgInput").value.trim();
+
+        const url = new URL(location.href);
+        if (state.from) url.searchParams.set("from", state.from);
+        if (nm) url.searchParams.set("to", nm);
+        if (msg) url.searchParams.set("msg", msg);
+
+        try{
+          await navigator.clipboard.writeText(url.toString());
+          burstBackgroundHearts(10);
+          alert("Link copied! Send it to her 💖");
+        }catch(e){
+          alert("Could not copy automatically. You can manually copy the page URL.");
+        }
+      };
+    }
+
+    function renderFinalCard(name, reply){
+      content.innerHTML = `
+        <h1>To ${escapeHtml(name)} 💖</h1>
+        <p style="color:#111827; font-weight:700;">
+          ${escapeHtml(CONFIG.finalMessage)}
+        </p>
+        ${reply ? `<p><b>Your reply:</b> ${escapeHtml(reply)} 😘</p>` : ""}
+        <div class="row" style="margin-top:10px;">
+          <button class="btn-purple" id="replay">Play Again 🔁</button>
+          <button class="btn-primary" id="moreHearts">More Hearts 💘</button>
+        </div>
+        <div class="footerHint">Forever yours, ${escapeHtml(state.from)} ❤️</div>
+      `;
+
+      confettiPop(70);
+      burstBackgroundHearts(40);
+
+      document.getElementById("replay").onclick = () => {
+        burstBackgroundHearts(10);
+        renderLevel1();
+      };
+      document.getElementById("moreHearts").onclick = () => {
+        burstBackgroundHearts(30);
+        confettiPop(30);
+      };
+    }
+
+    // Helpers
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // Start
+    renderLevel1();
+
+    // Keep NO button inside viewport on resize
+    window.addEventListener("resize", () => {
+      if (noBtn.style.display === "block") placeNoButtonRandom();
+    });
+  </script>
+</body>
+</html>
